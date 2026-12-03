@@ -200,29 +200,58 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-const installBtn = $('install');
+// Browsers only open their real install dialog after the user taps something, so we pop up
+// our own banner automatically and its "התקן" button opens the browser's dialog.
+const banner = $('installBanner');
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const DISMISS_KEY = 'installDismissedAt';
+const DISMISS_DAYS = 7;
 let installPrompt = null;
 
-// Android / desktop Chrome & Edge: show our own install button when the browser allows installing.
+function recentlyDismissed() {
+  try {
+    const t = Number(localStorage.getItem(DISMISS_KEY));
+    return t && Date.now() - t < DISMISS_DAYS * 864e5;
+  } catch { return false; }
+}
+function showBanner() {
+  if (isStandalone || recentlyDismissed()) return;
+  banner.hidden = false;
+  document.body.classList.add('has-banner');
+}
+function hideBanner() {
+  banner.hidden = true;
+  document.body.classList.remove('has-banner');
+}
+
+// Android / desktop Chrome, Edge, Samsung Internet: the browser says the app is installable.
 window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
+  e.preventDefault(); // use our banner instead of the browser's small, easy-to-miss bar
   installPrompt = e;
-  installBtn.hidden = false;
+  showBanner();
 });
-installBtn.addEventListener('click', async () => {
+$('ibInstall').addEventListener('click', async () => {
   if (!installPrompt) return;
   installPrompt.prompt();
-  await installPrompt.userChoice;
+  const { outcome } = await installPrompt.userChoice;
   installPrompt = null;
-  installBtn.hidden = true;
+  hideBanner();
+  if (outcome === 'dismissed') { try { localStorage.setItem(DISMISS_KEY, Date.now()); } catch {} }
 });
-window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+$('ibClose').addEventListener('click', () => {
+  hideBanner();
+  try { localStorage.setItem(DISMISS_KEY, Date.now()); } catch {}
+});
+window.addEventListener('appinstalled', hideBanner);
 
-// iPhone / iPad: Safari has no install prompt, so explain how to add it to the home screen.
+// iPhone / iPad: Safari has no install dialog at all, so the banner explains the two taps instead.
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (isIOS && !isStandalone) $('iosHint').hidden = false;
+if (isIOS && !isStandalone) {
+  $('ibBody').innerHTML = 'לחצו על <b>שיתוף</b> <span aria-hidden="true">⬆️</span> ואז <b>"הוסף למסך הבית"</b>';
+  $('ibInstall').hidden = true;
+  setTimeout(showBanner, 1500);
+}
 
 // Restore the last VAT rate the user set.
 try {

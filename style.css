@@ -145,16 +145,41 @@ input.pct { font-size: 1.05rem; }
 }
 .clear:hover, .copy:hover, .install:hover { filter: brightness(1.08); }
 
-.install {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  font-size: 1rem;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
+.install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--card);
-  color: var(--accent);
-  cursor: pointer;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: slide-up 0.35s ease-out;
+  z-index: 10;
 }
-.install[hidden], .ios-hint[hidden] { display: none; }
-.ios-hint { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 0.88rem; line-height: 1.5; }
+.install-banner[hidden] { display: none; }
+.install-banner img { border-radius: 11px; flex-shrink: 0; }
+.ib-text { flex: 1; display: grid; gap: 2px; font-size: 0.9rem; line-height: 1.35; }
+.ib-text span { color: var(--muted); font-size: 0.82rem; }
+.ib-install {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ib-install[hidden] { display: none; }
+.ib-close { border: none; background: none; color: var(--muted); font-size: 1.1rem; padding: 4px; cursor: pointer; }
+@keyframes slide-up { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* leave room so the banner never hides the bottom of the calculator */
+body.has-banner { padding-bottom: 110px; }
