@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="מע&quot;מ">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="card">
@@ -95,6 +95,7 @@
     </p>
   </main>
 
-  <script src="app.js"></script>
+  <!-- Bump ?v= (here and in sw.js) on every release so browsers don't keep an old cached copy. -->
+  <script src="app.js?v=2"></script>
 </body>
 </html>

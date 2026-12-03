@@ -1,11 +1,11 @@
 // Service worker: makes the app installable and lets it work offline.
 // Bump CACHE whenever the site files change so phones pick up the new version.
-const CACHE = 'vat-calc-v1';
+const CACHE = 'vat-calc-v2';
 const FILES = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
+  './style.css?v=2',
+  './app.js?v=2',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -35,6 +35,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(async () => (await caches.match(event.request)) || caches.match(event.request, { ignoreSearch: true }))
   );
 });
