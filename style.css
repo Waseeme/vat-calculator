@@ -143,4 +143,18 @@ input.pct { font-size: 1.05rem; }
   color: #fff;
   cursor: pointer;
 }
-.clear:hover, .copy:hover { filter: brightness(1.08); }
+.clear:hover, .copy:hover, .install:hover { filter: brightness(1.08); }
+
+.install {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--accent);
+  cursor: pointer;
+}
+.install[hidden], .ios-hint[hidden] { display: none; }
+.ios-hint { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 0.88rem; line-height: 1.5; }

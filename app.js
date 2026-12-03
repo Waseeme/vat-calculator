@@ -195,6 +195,35 @@ $('clear').addEventListener('click', () => {
   el.net.focus();
 });
 
+// ---------- install as an app (PWA) ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+const installBtn = $('install');
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installPrompt = null;
+
+// Android / desktop Chrome & Edge: show our own install button when the browser allows installing.
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  installBtn.hidden = false;
+});
+installBtn.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installBtn.hidden = true;
+});
+window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+
+// iPhone / iPad: Safari has no install prompt, so explain how to add it to the home screen.
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS && !isStandalone) $('iosHint').hidden = false;
+
 // Restore the last VAT rate the user set.
 try {
   const saved = localStorage.getItem('vatRate');
