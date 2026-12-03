@@ -1,0 +1,203 @@
+const $ = (id) => document.getElementById(id);
+const el = {
+  rate: $('rate'), net: $('net'), gross: $('gross'),
+  pct: $('pct'),
+  disc: $('disc'), final: $('final'),
+  sVat: $('sVat'), sDiscNet: $('sDiscNet'), sNetAfter: $('sNetAfter'), sVatAfter: $('sVatAfter'),
+  msg: $('msg'),
+};
+const moneyFields = ['net', 'gross', 'disc', 'final'];
+const pctFields = ['pct'];
+
+// Model: original price (before VAT) + discount fraction. Everything else is derived.
+const state = {
+  net: null,        // original price before VAT
+  gross: null,      // original price incl. VAT
+  d: null,          // discount as a fraction 0..1 (null = none entered)
+  anchor: 'net',    // which price the user typed last, kept fixed when the VAT rate changes
+};
+
+// ---------- helpers ----------
+function parse(value) {
+  const cleaned = String(value).replace(/[,₪%\s]/g, '');
+  if (cleaned === '') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = (n) => String(Math.round(n * 100) / 100);
+const shekel = (n) => (n === null ? '—' : money(n) + ' ₪');
+
+function rate() {
+  const r = parse(el.rate.value);
+  return r === null || Number.isNaN(r) || r < 0 ? 0 : r / 100;
+}
+
+function setPriceFromNet(net) {
+  state.net = net;
+  state.gross = net === null ? null : net * (1 + rate());
+}
+function setPriceFromGross(gross) {
+  state.gross = gross;
+  state.net = gross === null ? null : gross / (1 + rate());
+}
+
+function showError(text) { el.msg.className = 'msg'; el.msg.textContent = text; }
+function showOk(text) { el.msg.className = 'msg ok'; el.msg.textContent = text; }
+function clearMsg() { el.msg.textContent = ''; }
+
+function markInvalid(input, bad) { input.classList.toggle('invalid', bad); }
+
+// ---------- render: write derived values into every field except the one being typed in ----------
+function render(skip) {
+  const { net, gross, d } = state;
+  const hasPrice = gross !== null;
+  const disc = hasPrice && d !== null ? gross * d : null;
+  const final = hasPrice ? gross - (disc ?? 0) : null;
+
+  const values = {
+    net: net === null ? '' : money(net),
+    gross: gross === null ? '' : money(gross),
+    pct: d === null ? '' : pct(d * 100),
+    disc: disc === null ? '' : money(disc),
+    final: final === null ? '' : money(final),
+  };
+  for (const [key, v] of Object.entries(values)) {
+    if (key !== skip) { el[key].value = v; markInvalid(el[key], false); }
+  }
+
+  const netAfter = hasPrice ? net * (1 - (d ?? 0)) : null;
+  el.sVat.textContent = hasPrice ? shekel(gross - net) : '—';
+  el.sDiscNet.textContent = hasPrice && d !== null ? shekel(net * d) : '—';
+  el.sNetAfter.textContent = shekel(netAfter);
+  el.sVatAfter.textContent = hasPrice ? shekel(final - netAfter) : '—';
+
+  document.querySelectorAll('.chip').forEach((c) => {
+    c.classList.toggle('active', d !== null && Math.abs(Number(c.dataset.pct) - d * 100) < 1e-9);
+  });
+}
+
+// ---------- input handlers ----------
+const handlers = {
+  net(v) {
+    state.anchor = 'net';
+    setPriceFromNet(v);
+  },
+  gross(v) {
+    state.anchor = 'gross';
+    setPriceFromGross(v);
+  },
+  pct(v) { return setPct(v); },
+
+  // Discount in shekels (incl. VAT). If a price exists → derive %; otherwise, if % exists → derive the price.
+  disc(v) {
+    if (v === null) { state.d = null; return; }
+    if (state.gross > 0) {
+      if (v > state.gross) return 'ההנחה גדולה מהמחיר';
+      state.d = v / state.gross;
+    } else if (state.d > 0) {
+      state.anchor = 'gross';
+      setPriceFromGross(v / state.d);
+    } else {
+      return 'הזינו קודם מחיר או אחוז הנחה';
+    }
+  },
+
+  // Amount after discount. If a price exists → derive %; otherwise derive the original price from the %.
+  final(v) {
+    if (v === null) { state.d = null; return; }
+    if (state.gross > 0) {
+      if (v > state.gross) return 'הסכום לאחר הנחה גבוה מהמחיר המקורי';
+      state.d = 1 - v / state.gross;
+    } else {
+      const d = state.d ?? 0;
+      if (d >= 1) return 'לא ניתן לחשב מחיר מקורי בהנחה של 100%';
+      state.anchor = 'gross';
+      setPriceFromGross(v / (1 - d));
+    }
+  },
+};
+
+function setPct(v) {
+  if (v === null) { state.d = null; return; }
+  if (v < 0 || v > 100) return 'אחוז הנחה חייב להיות בין 0 ל-100';
+  state.d = v / 100;
+}
+
+for (const key of Object.keys(handlers)) {
+  el[key].addEventListener('input', () => {
+    const v = parse(el[key].value);
+    if (Number.isNaN(v) || (v !== null && v < 0)) {
+      markInvalid(el[key], true);
+      showError('נא להזין מספר חיובי');
+      return;
+    }
+    const error = handlers[key](v);
+    if (error) { markInvalid(el[key], true); showError(error); return; }
+    markInvalid(el[key], false);
+    clearMsg();
+    render(key);
+  });
+}
+
+el.rate.addEventListener('input', () => {
+  if (state.anchor === 'gross') setPriceFromGross(state.gross);
+  else setPriceFromNet(state.net);
+  try { localStorage.setItem('vatRate', el.rate.value); } catch {}
+  render('rate');
+});
+
+// ---------- UX niceties ----------
+// Remove thousands separators and select all on focus, so a new number can be typed right away.
+[...moneyFields, ...pctFields, 'rate'].forEach((key) => {
+  const input = el[key];
+  input.addEventListener('focus', () => {
+    input.value = input.value.replace(/,/g, '');
+    requestAnimationFrame(() => input.select());
+  });
+  // Re-format the field when leaving it.
+  input.addEventListener('blur', () => { if (!input.classList.contains('invalid')) render(null); });
+  // Enter jumps to the next field.
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const inputs = [...document.querySelectorAll('main input')];
+    inputs[(inputs.indexOf(input) + 1) % inputs.length].focus();
+  });
+});
+
+document.querySelectorAll('.chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const p = Number(chip.dataset.pct);
+    state.d = p === 0 ? null : p / 100;
+    clearMsg();
+    render(null);
+  });
+});
+
+$('copy').addEventListener('click', async () => {
+  const v = el.final.value.replace(/,/g, '');
+  if (!v) return;
+  try {
+    await navigator.clipboard.writeText(v);
+    showOk('הסכום הועתק: ' + v + ' ₪');
+  } catch {
+    el.final.select();
+    showError('לא ניתן להעתיק אוטומטית – העתיקו ידנית (Ctrl+C)');
+  }
+});
+
+$('clear').addEventListener('click', () => {
+  state.net = state.gross = state.d = null;
+  state.anchor = 'net';
+  clearMsg();
+  render(null);
+  el.net.focus();
+});
+
+// Restore the last VAT rate the user set.
+try {
+  const saved = localStorage.getItem('vatRate');
+  if (saved !== null && saved !== '') el.rate.value = saved;
+} catch {}
+render(null);

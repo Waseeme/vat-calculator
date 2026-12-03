@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מחשבון מע"מ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <div>
+        <h1>מחשבון מע"מ</h1>
+        <p class="sub">הזינו ערך בכל תיבה – השאר יתעדכנו אוטומטית</p>
+      </div>
+      <label class="rate">
+        <span>מע"מ</span>
+        <input id="rate" type="text" inputmode="decimal" value="18" autocomplete="off">
+        <span class="unit">%</span>
+      </label>
+    </header>
+
+    <section class="group">
+      <label class="field">
+        <span>סכום לפני מע"מ</span>
+        <div class="input-wrap" data-unit="₪">
+          <input id="net" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" autofocus>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>סכום כולל מע"מ</span>
+        <div class="input-wrap" data-unit="₪">
+          <input id="gross" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+        </div>
+      </label>
+
+      <label class="field">
+        <span>הנחה ב% <small>(זהה לפני מע"מ וכולל מע"מ)</small></span>
+        <div class="input-wrap" data-unit="%">
+          <input id="pct" class="pct" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+        </div>
+      </label>
+
+      <div class="chips" aria-label="הנחה מהירה">
+        <span>הנחה מהירה:</span>
+        <button type="button" class="chip" data-pct="0">ללא</button>
+        <button type="button" class="chip" data-pct="5">5%</button>
+        <button type="button" class="chip" data-pct="10">10%</button>
+        <button type="button" class="chip" data-pct="15">15%</button>
+        <button type="button" class="chip" data-pct="20">20%</button>
+        <button type="button" class="chip" data-pct="25">25%</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <label class="field">
+        <span>הנחה בשקלים <small>(כולל מע"מ)</small></span>
+        <div class="input-wrap" data-unit="₪">
+          <input id="disc" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+        </div>
+      </label>
+
+      <label class="field final">
+        <span>סכום לאחר הנחה <small>(לתשלום, כולל מע"מ)</small></span>
+        <div class="input-wrap" data-unit="₪">
+          <input id="final" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          <button type="button" id="copy" class="copy" title="העתק סכום">העתק</button>
+        </div>
+      </label>
+    </section>
+
+    <dl class="summary">
+      <div><dt>מע"מ על המחיר המקורי</dt><dd id="sVat">—</dd></div>
+      <div><dt>הנחה לפני מע"מ</dt><dd id="sDiscNet">—</dd></div>
+      <div><dt>לאחר הנחה, לפני מע"מ</dt><dd id="sNetAfter">—</dd></div>
+      <div><dt>מע"מ לאחר הנחה</dt><dd id="sVatAfter">—</dd></div>
+    </dl>
+
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+    <button id="clear" type="button" class="clear">נקה הכל</button>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
