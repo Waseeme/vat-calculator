@@ -2,23 +2,20 @@ const $ = (id) => document.getElementById(id);
 const el = {
   rate: $('rate'), net: $('net'), gross: $('gross'),
   pct: $('pct'),
-  disc: $('disc'), final: $('final'),
-  sVat: $('sVat'), sDiscNet: $('sDiscNet'), sNetAfter: $('sNetAfter'), sVatAfter: $('sVatAfter'),
+  add: $('add'), final: $('final'),
+  sVat: $('sVat'), sAddNet: $('sAddNet'), sNetAfter: $('sNetAfter'), sVatAfter: $('sVatAfter'),
   msg: $('msg'),
 };
-const moneyFields = ['net', 'gross', 'disc', 'final'];
+const moneyFields = ['net', 'gross', 'add', 'final'];
 const pctFields = ['pct'];
 
-// Model: original price (before VAT) + a percentage change. Everything else is derived.
+// Model: original price (before VAT) + a percentage markup. Everything else is derived.
 const state = {
   net: null,        // original price before VAT
   gross: null,      // original price incl. VAT
-  d: null,          // size of the change as a fraction (null = none entered); always >= 0
-  mode: 'discount', // 'discount' lowers the price by d, 'markup' raises it by d
+  d: null,          // markup as a fraction (null = none entered); always >= 0
   anchor: 'net',    // which price the user typed last, kept fixed when the VAT rate changes
 };
-const sign = () => (state.mode === 'markup' ? 1 : -1);
-const word = () => (state.mode === 'markup' ? 'תוספת' : 'הנחה');
 
 // ---------- helpers ----------
 function parse(value) {
@@ -55,23 +52,23 @@ function markInvalid(input, bad) { input.classList.toggle('invalid', bad); }
 function render(skip) {
   const { net, gross, d } = state;
   const hasPrice = gross !== null;
-  const disc = hasPrice && d !== null ? gross * d : null; // size of the change in ₪ (always positive)
-  const final = hasPrice ? gross + sign() * (disc ?? 0) : null;
+  const add = hasPrice && d !== null ? gross * d : null; // markup in ₪, incl. VAT
+  const final = hasPrice ? gross + (add ?? 0) : null;
 
   const values = {
     net: net === null ? '' : money(net),
     gross: gross === null ? '' : money(gross),
     pct: d === null ? '' : pct(d * 100),
-    disc: disc === null ? '' : money(disc),
+    add: add === null ? '' : money(add),
     final: final === null ? '' : money(final),
   };
   for (const [key, v] of Object.entries(values)) {
     if (key !== skip) { el[key].value = v; markInvalid(el[key], false); }
   }
 
-  const netAfter = hasPrice ? net * (1 + sign() * (d ?? 0)) : null;
+  const netAfter = hasPrice ? net * (1 + (d ?? 0)) : null;
   el.sVat.textContent = hasPrice ? shekel(gross - net) : '—';
-  el.sDiscNet.textContent = hasPrice && d !== null ? shekel(net * d) : '—';
+  el.sAddNet.textContent = hasPrice && d !== null ? shekel(net * d) : '—';
   el.sNetAfter.textContent = shekel(netAfter);
   el.sVatAfter.textContent = hasPrice ? shekel(final - netAfter) : '—';
 
@@ -92,59 +89,35 @@ const handlers = {
   },
   pct(v) { return setPct(v); },
 
-  // Discount/markup in shekels (incl. VAT). If a price exists → derive %; otherwise, if % exists → derive the price.
-  disc(v) {
+  // Markup in shekels (incl. VAT). If a price exists → derive %; otherwise, if % exists → derive the price.
+  add(v) {
     if (v === null) { state.d = null; return; }
     if (state.gross > 0) {
-      if (state.mode === 'discount' && v > state.gross) return 'ההנחה גדולה מהמחיר';
       state.d = v / state.gross;
     } else if (state.d > 0) {
       state.anchor = 'gross';
       setPriceFromGross(v / state.d);
     } else {
-      return `הזינו קודם מחיר או אחוז ${word()}`;
+      return 'הזינו קודם מחיר או אחוז תוספת';
     }
   },
 
-  // Amount after the change. If a price exists → derive %; otherwise derive the original price from the %.
+  // Amount after markup. If a price exists → derive %; otherwise derive the original price from the %.
   final(v) {
     if (v === null) { state.d = null; return; }
     if (state.gross > 0) {
-      if (state.mode === 'discount' && v > state.gross) return 'הסכום לאחר הנחה גבוה מהמחיר המקורי – אולי התכוונתם לתוספת?';
-      if (state.mode === 'markup' && v < state.gross) return 'הסכום לאחר תוספת נמוך מהמחיר המקורי – אולי התכוונתם להנחה?';
-      state.d = sign() * (v / state.gross - 1);
+      if (v < state.gross) return 'הסכום לאחר תוספת נמוך מהמחיר המקורי';
+      state.d = v / state.gross - 1;
     } else {
-      const factor = 1 + sign() * (state.d ?? 0);
-      if (factor <= 0) return 'לא ניתן לחשב מחיר מקורי בהנחה של 100%';
       state.anchor = 'gross';
-      setPriceFromGross(v / factor);
+      setPriceFromGross(v / (1 + (state.d ?? 0)));
     }
   },
 };
 
 function setPct(v) {
-  if (v === null) { state.d = null; return; }
-  if (state.mode === 'discount' && v > 100) return 'אחוז הנחה חייב להיות בין 0 ל-100';
-  state.d = v / 100;
+  state.d = v === null ? null : v / 100;
 }
-
-// ---------- discount / markup switch ----------
-function setMode(mode) {
-  // Switching from a markup above 100% to discount would make the price negative.
-  if (mode === 'discount' && state.d > 1) state.d = null;
-  state.mode = mode;
-  document.body.classList.toggle('markup', mode === 'markup');
-  document.querySelectorAll('.seg-btn').forEach((b) => {
-    const on = b.dataset.mode === mode;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-checked', on);
-  });
-  document.querySelectorAll('.w').forEach((w) => { w.textContent = word(); });
-  try { localStorage.setItem('priceMode', mode); } catch {}
-  clearMsg();
-  render(null);
-}
-document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 for (const key of Object.keys(handlers)) {
   el[key].addEventListener('input', () => {
@@ -280,8 +253,5 @@ try {
   const saved = localStorage.getItem('vatRate');
   if (saved !== null && saved !== '') el.rate.value = saved;
 } catch {}
-
-// Restore discount/markup mode (also renders).
-let savedMode = 'discount';
-try { if (localStorage.getItem('priceMode') === 'markup') savedMode = 'markup'; } catch {}
-setMode(savedMode);
+try { localStorage.removeItem('priceMode'); } catch {} // left over from the old discount/markup switch
+render(null);
