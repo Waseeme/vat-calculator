@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="מע&quot;מ">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <main class="card">
@@ -69,12 +69,21 @@
     </section>
 
     <section class="group">
-      <label class="field">
-        <span>תוספת בשקלים <small>(כולל מע"מ)</small></span>
-        <div class="input-wrap" data-unit="₪">
-          <input id="add" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
-        </div>
-      </label>
+      <div class="row">
+        <label class="field">
+          <span>תוספת בש"ח לפני מע"מ</span>
+          <div class="input-wrap" data-unit="₪">
+            <input id="addNet" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          </div>
+        </label>
+
+        <label class="field">
+          <span>תוספת בש"ח כולל מע"מ</span>
+          <div class="input-wrap" data-unit="₪">
+            <input id="add" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          </div>
+        </label>
+      </div>
 
       <label class="field final">
         <span>סכום לאחר תוספת <small>(לתשלום, כולל מע"מ)</small></span>
@@ -87,7 +96,6 @@
 
     <dl class="summary">
       <div><dt>מע"מ על המחיר המקורי</dt><dd id="sVat">—</dd></div>
-      <div><dt>תוספת לפני מע"מ</dt><dd id="sAddNet">—</dd></div>
       <div><dt>לאחר תוספת, לפני מע"מ</dt><dd id="sNetAfter">—</dd></div>
       <div><dt>מע"מ לאחר תוספת</dt><dd id="sVatAfter">—</dd></div>
     </dl>
@@ -110,6 +118,6 @@
   </aside>
 
   <!-- Bump ?v= (here and in sw.js) on every release so browsers don't keep an old cached copy. -->
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

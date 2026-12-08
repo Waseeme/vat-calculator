@@ -52,6 +52,7 @@ body {
 @media (max-width: 420px) {
   body { padding: 12px; }
   .card { padding: 18px 16px; }
+  .row .field > span { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }

@@ -2,11 +2,11 @@ const $ = (id) => document.getElementById(id);
 const el = {
   rate: $('rate'), net: $('net'), gross: $('gross'),
   pct: $('pct'),
-  add: $('add'), final: $('final'),
-  sVat: $('sVat'), sAddNet: $('sAddNet'), sNetAfter: $('sNetAfter'), sVatAfter: $('sVatAfter'),
+  addNet: $('addNet'), add: $('add'), final: $('final'),
+  sVat: $('sVat'), sNetAfter: $('sNetAfter'), sVatAfter: $('sVatAfter'),
   msg: $('msg'),
 };
-const moneyFields = ['net', 'gross', 'add', 'final'];
+const moneyFields = ['net', 'gross', 'addNet', 'add', 'final'];
 const pctFields = ['pct'];
 
 // Model: original price (before VAT) + a percentage markup. Everything else is derived.
@@ -59,6 +59,7 @@ function render(skip) {
     net: net === null ? '' : money(net),
     gross: gross === null ? '' : money(gross),
     pct: d === null ? '' : pct(d * 100),
+    addNet: hasPrice && d !== null ? money(net * d) : '',
     add: add === null ? '' : money(add),
     final: final === null ? '' : money(final),
   };
@@ -68,7 +69,6 @@ function render(skip) {
 
   const netAfter = hasPrice ? net * (1 + (d ?? 0)) : null;
   el.sVat.textContent = hasPrice ? shekel(gross - net) : '—';
-  el.sAddNet.textContent = hasPrice && d !== null ? shekel(net * d) : '—';
   el.sNetAfter.textContent = shekel(netAfter);
   el.sVatAfter.textContent = hasPrice ? shekel(final - netAfter) : '—';
 
@@ -88,6 +88,19 @@ const handlers = {
     setPriceFromGross(v);
   },
   pct(v) { return setPct(v); },
+
+  // Markup in shekels before VAT. If a price exists → derive %; otherwise, if % exists → derive the price.
+  addNet(v) {
+    if (v === null) { state.d = null; return; }
+    if (state.net > 0) {
+      state.d = v / state.net;
+    } else if (state.d > 0) {
+      state.anchor = 'net';
+      setPriceFromNet(v / state.d);
+    } else {
+      return 'הזינו קודם מחיר או אחוז תוספת';
+    }
+  },
 
   // Markup in shekels (incl. VAT). If a price exists → derive %; otherwise, if % exists → derive the price.
   add(v) {
