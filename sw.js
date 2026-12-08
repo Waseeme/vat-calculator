@@ -1,11 +1,11 @@
 // Service worker: makes the app installable and lets it work offline.
 // Bump CACHE whenever the site files change so phones pick up the new version.
-const CACHE = 'vat-calc-v3';
+const CACHE = 'vat-calc-v4';
 const FILES = [
   './',
   './index.html',
-  './style.css?v=3',
-  './app.js?v=3',
+  './style.css?v=4',
+  './app.js?v=4',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

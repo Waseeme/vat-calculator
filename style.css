@@ -104,6 +104,29 @@ input.pct { font-size: 1.05rem; }
   cursor: pointer;
 }
 
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.seg-btn {
+  padding: 9px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+body.markup .final input { background: var(--accent-soft); border-color: var(--accent); }
+body.markup .copy { border-color: var(--accent); color: var(--accent); }
+
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 14px; font-size: 0.85rem; color: var(--muted); }
 .chip {
   padding: 5px 11px;

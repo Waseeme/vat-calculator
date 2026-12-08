@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="מע&quot;מ">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main class="card">
@@ -43,15 +43,20 @@
         </div>
       </label>
 
+      <div class="seg" role="radiogroup" aria-label="סוג השינוי במחיר">
+        <button type="button" class="seg-btn active" data-mode="discount" role="radio" aria-checked="true">➖ הנחה</button>
+        <button type="button" class="seg-btn" data-mode="markup" role="radio" aria-checked="false">➕ תוספת</button>
+      </div>
+
       <label class="field">
-        <span>הנחה ב% <small>(זהה לפני מע"מ וכולל מע"מ)</small></span>
+        <span><span class="w">הנחה</span> ב% <small>(זהה לפני מע"מ וכולל מע"מ)</small></span>
         <div class="input-wrap" data-unit="%">
           <input id="pct" class="pct" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
         </div>
       </label>
 
       <div class="chips" aria-label="הנחה מהירה">
-        <span>הנחה מהירה:</span>
+        <span><span class="w">הנחה</span> מהירה:</span>
         <button type="button" class="chip" data-pct="0">ללא</button>
         <button type="button" class="chip" data-pct="5">5%</button>
         <button type="button" class="chip" data-pct="10">10%</button>
@@ -63,14 +68,14 @@
 
     <section class="group">
       <label class="field">
-        <span>הנחה בשקלים <small>(כולל מע"מ)</small></span>
+        <span><span class="w">הנחה</span> בשקלים <small>(כולל מע"מ)</small></span>
         <div class="input-wrap" data-unit="₪">
           <input id="disc" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
         </div>
       </label>
 
       <label class="field final">
-        <span>סכום לאחר הנחה <small>(לתשלום, כולל מע"מ)</small></span>
+        <span>סכום לאחר <span class="w">הנחה</span> <small>(לתשלום, כולל מע"מ)</small></span>
         <div class="input-wrap" data-unit="₪">
           <input id="final" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
           <button type="button" id="copy" class="copy" title="העתק סכום">העתק</button>
@@ -80,9 +85,9 @@
 
     <dl class="summary">
       <div><dt>מע"מ על המחיר המקורי</dt><dd id="sVat">—</dd></div>
-      <div><dt>הנחה לפני מע"מ</dt><dd id="sDiscNet">—</dd></div>
-      <div><dt>לאחר הנחה, לפני מע"מ</dt><dd id="sNetAfter">—</dd></div>
-      <div><dt>מע"מ לאחר הנחה</dt><dd id="sVatAfter">—</dd></div>
+      <div><dt><span class="w">הנחה</span> לפני מע"מ</dt><dd id="sDiscNet">—</dd></div>
+      <div><dt>לאחר <span class="w">הנחה</span>, לפני מע"מ</dt><dd id="sNetAfter">—</dd></div>
+      <div><dt>מע"מ לאחר <span class="w">הנחה</span></dt><dd id="sVatAfter">—</dd></div>
     </dl>
 
     <p id="msg" class="msg" role="status" aria-live="polite"></p>
@@ -103,6 +108,6 @@
   </aside>
 
   <!-- Bump ?v= (here and in sw.js) on every release so browsers don't keep an old cached copy. -->
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
