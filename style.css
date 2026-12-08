@@ -48,6 +48,12 @@ body {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 
+/* Phones: a little less padding so two fields fit comfortably side by side. */
+@media (max-width: 420px) {
+  body { padding: 12px; }
+  .card { padding: 18px 16px; }
+}
+
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
 h1 { margin: 0 0 4px; font-size: 1.5rem; }
 .sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
@@ -104,9 +110,16 @@ input.pct { font-size: 1.05rem; }
   cursor: pointer;
 }
 
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 14px; font-size: 0.85rem; color: var(--muted); }
+/* Two fields side by side (first one on the right in RTL). */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row .field { min-width: 0; }
+.row input { font-size: 1.05rem; padding: 12px 30px 12px 10px; height: 48px; }
+.row .input-wrap::after { right: 11px; }
+
+/* Quick-markup buttons: a 3×2 grid the same height as the input beside it. */
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 4px; height: 48px; }
 .chip {
-  padding: 5px 11px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--card);
